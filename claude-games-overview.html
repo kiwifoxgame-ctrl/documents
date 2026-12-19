@@ -192,23 +192,15 @@ nav .wrap{justify-content:flex-start}
 .gdd .shots.wide img{height:auto;width:100%}
 
 /* 左側頁籤版面 */
-.tabs main>section{display:none;border-top:none;padding-top:34px}
-.tabs main>section.act{display:block}
-.tabs .hero{display:none}
-.tabs.first .hero{display:block}
-.pager{display:flex;justify-content:space-between;gap:12px;margin-top:40px;padding-top:20px;border-top:1px solid var(--line)}
-.pager a{text-decoration:none;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 20px;font-size:16px;color:var(--ink)}
-.pager a:hover{border-color:var(--gold);background:var(--soft)}
-.pager a.nx{margin-left:auto;background:var(--red);border-color:var(--red);color:#fff}
-.pager a.nx:hover{background:#a02a15}
 @media(min-width:1000px){
 body{padding-left:220px}
 nav{position:fixed;left:0;top:0;bottom:0;width:220px;border-bottom:none;border-right:1px solid var(--line);background:var(--card);overflow-y:auto;backdrop-filter:none}
 nav::before{content:"三款遊戲\A企劃書與 AI 生產流";white-space:pre;display:block;padding:26px 22px 18px;font-weight:700;font-size:18px;line-height:1.5;color:var(--red);border-bottom:1px solid var(--line)}
 nav .wrap{flex-direction:column;justify-content:flex-start;gap:4px;padding:14px 12px;overflow:visible}
 nav a{font-size:16.5px;padding:8px 16px;border-radius:12px;color:var(--ink)}
+section{scroll-margin-top:0}
 }
-@media print{body{padding-left:0}.tabs main>section{display:block}.tabs .hero{display:block}.pager{display:none}}
+@media print{body{padding-left:0}}
 </style>
 </head>
 <body>
@@ -687,22 +679,15 @@ nav a{font-size:16.5px;padding:8px 16px;border-radius:12px;color:var(--ink)}
   <p>本文件由 Claude AI 於 2026-12-19 依各專案內的企劃與紀錄整理：《仙狐御界》企劃書（GDD v0.5）、說明文件、故事設定、美術指南、靈種與神靈設計稿、每輪紀錄；《仙狐倖存者》說明文件與功能規劃；《雙璽共治》遊戲企劃書 v0.1 與說明文件。畫面皆為自動測試時擷取的實際遊戲截圖。數字以整理當下的專案內容為準。</p>
 </div></footer>
 <script>
-(function(){var nav=document.querySelector('nav .wrap'),links=[].slice.call(nav.querySelectorAll('a')),root=document.documentElement;
+(function(){var nav=document.querySelector('nav .wrap'),links=[].slice.call(nav.querySelectorAll('a')),cur=null;
 var secs=links.map(function(a){return document.querySelector(a.getAttribute('href'))});
-secs.forEach(function(s,i){var d=document.createElement('div');d.className='pager';
- if(i>0)d.innerHTML+='<a href="'+links[i-1].getAttribute('href')+'">← '+links[i-1].textContent+'</a>';
- if(i<secs.length-1)d.innerHTML+='<a class="nx" href="'+links[i+1].getAttribute('href')+'">'+links[i+1].textContent+' →</a>';
- s.appendChild(d)});
-root.classList.add('tabs');
-function show(jump){var t=null;try{t=location.hash.length>1?document.getElementById(decodeURIComponent(location.hash.slice(1))):null}catch(e){}
- var k=0;if(t)secs.forEach(function(s,i){if(s===t||s.contains(t))k=i});
- secs.forEach(function(s,i){s.classList.toggle('act',i===k)});
- links.forEach(function(a,i){a.classList.toggle('on',i===k)});
- root.classList.toggle('first',k===0);
- var a=links[k];if(nav.scrollWidth>nav.clientWidth)nav.scrollTo({left:a.offsetLeft-nav.clientWidth/2+a.offsetWidth/2});
- if(t&&t!==secs[k])t.scrollIntoView();else if(jump)scrollTo({top:0,behavior:'instant'})}
-addEventListener('hashchange',function(){show(true)});show(false)})();
+function upd(){var y=scrollY+innerHeight*.3,k=-1;secs.forEach(function(s,i){if(s&&s.getBoundingClientRect().top+scrollY<=y)k=i});
+ if(innerHeight+scrollY>=document.documentElement.scrollHeight-2)k=secs.length-1;
+ if(k===cur)return;cur=k;links.forEach(function(a,i){a.classList.toggle('on',i===k)});
+ if(k>=0&&nav.scrollWidth>nav.clientWidth){var a=links[k];nav.scrollTo({left:a.offsetLeft-nav.clientWidth/2+a.offsetWidth/2,behavior:'smooth'})}}
+addEventListener('scroll',upd,{passive:true});addEventListener('resize',upd);upd()})();
 </script>
+
 
 </body>
 </html>
